@@ -1,0 +1,9 @@
+{
+  "name": "BookMed — Intelligent Hospital Appointment System",
+  "short_name": "BookMed",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f8f7",
+  "theme_color": "#0f766e",
+  "description": "Student prototype for Project 7: Intelligent Hospital Appointment System with demo data."
+}

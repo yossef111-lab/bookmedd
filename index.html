@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMed — نظام حجز المواعيد الذكي للمستشفيات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="demo-banner">
+    ⚠️ <strong>بيانات تجريبية (Demo Sample Data):</strong> جميع الأطباء والمرضى والمواعيد وهمية لأغراض العرض الأكاديمي فقط وليست بيانات طبية حقيقية.
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">BM</div>
+        <div>
+          <h1 id="app-title">BookMed</h1>
+          <p id="app-subtitle">نظام حجز المواعيد الذكي للمستشفى</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="lang-toggle" class="btn btn-outline" type="button">English</button>
+        <button id="reset-demo-btn" class="btn btn-soft" type="button">إعادة ضبط البيانات</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mode-switch container" aria-label="تبديل وضع العرض">
+    <button class="tab-btn active" data-tab="patient-app" type="button">
+      📱 تطبيق المريض (Mobile View)
+    </button>
+    <button class="tab-btn" data-tab="staff-dashboard" type="button">
+      🖥️ لوحة تحكم المستشفى (Web Dashboard)
+    </button>
+    <button class="tab-btn" data-tab="ai-assistant" type="button">
+      🤖 المساعد الذكي (AI Assistant)
+    </button>
+  </nav>
+
+  <main class="container main-content">
+    <!-- ==================== 1. MOBILE / PATIENT APP ==================== -->
+    <section id="patient-app" class="tab-panel active">
+      <div class="mobile-shell">
+        <div class="mobile-header">
+          <div>
+            <span class="pill">نسخة المريض • تجريبي</span>
+            <h2>حجز ومتابعة المواعيد</h2>
+          </div>
+          <div class="stats-mini">
+            <span id="upcoming-count">0</span> مواعيد نشطة
+          </div>
+        </div>
+
+        <!-- خطوة 1: اختيار التخصص والطبيب -->
+        <div class="card">
+          <h3>1. اختر التخصص والطبيب</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="specialty-select">التخصص الطبي</label>
+              <select id="specialty-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="doctor-select">الطبيب</label>
+              <select id="doctor-select"></select>
+            </div>
+          </div>
+          <div id="doctor-info-box" class="info-box"></div>
+        </div>
+
+        <!-- خطوة 2: اختيار الموعد وحجزه -->
+        <div class="card">
+          <h3>2. اختر وقتاً متاحاً أو اطلب وقتاً غير متاح</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="patient-name-input">اسم المريض (تجريبي)</label>
+              <input type="text" id="patient-name-input" value="سارة محمود حسن" placeholder="اكتب اسم المريض" />
+            </div>
+            <div class="form-group">
+              <label for="slot-select">المواعيد المتاحة للطبيب</label>
+              <select id="slot-select"></select>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="book-slot-btn" class="btn btn-primary" type="button">تأكيد حجز الموعد</button>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="form-group">
+            <label for="requested-time-input">هل تريد وقتاً معيناً غير موجود في القائمة؟ (تجربة بدائل الذكاء الاصطناعي)</label>
+            <div class="inline-row">
+              <input type="text" id="requested-time-input" placeholder="مثال: الأحد 09:00 ص أو الثلاثاء 06:30 م" />
+              <button id="check-alternative-btn" class="btn btn-secondary" type="button">ابحث عن بديل متاح</button>
+            </div>
+          </div>
+          <div id="alternative-result" class="feedback-box hidden"></div>
+        </div>
+
+        <!-- خطوة 3: مواعيدي والتذكيرات -->
+        <div class="card">
+          <div class="card-head-flex">
+            <h3>3. مواعيدي والتذكيرات</h3>
+            <span class="muted-note">يمكنك تعديل الوقت أو إلغاء الحجز</span>
+          </div>
+          <div id="patient-appointments-list" class="appointments-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. WEB DASHBOARD (STAFF & DOCTORS) ==================== -->
+    <section id="staff-dashboard" class="tab-panel">
+      <div class="card">
+        <div class="card-head-flex">
+          <div>
+            <span class="pill">لوحة إدارة المستشفى • Web Dashboard</span>
+            <h2>جداول الأطباء وإدارة المواعيد</h2>
+          </div>
+          <div class="filter-group">
+            <label for="dashboard-doctor-filter">تصفية حسب الطبيب:</label>
+            <select id="dashboard-doctor-filter"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">إجمالي المواعيد</span>
+            <strong id="kpi-total" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">مواعيد مؤكدة</span>
+            <strong id="kpi-confirmed" class="kpi-value text-success">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">مواعيد بانتظار التأكيد</span>
+            <strong id="kpi-pending" class="kpi-value text-warning">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">مواعيد ملغاة</span>
+            <strong id="kpi-cancelled" class="kpi-value text-danger">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-split">
+        <div class="card">
+          <h3>جداول الأطباء والفترات المتاحة</h3>
+          <div id="doctors-schedule-grid" class="schedule-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>سجل إدارة الحجوزات</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المريض</th>
+                  <th>التخصص / الطبيب</th>
+                  <th>الوقت</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-appointments-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. AI ASSISTANT ==================== -->
+    <section id="ai-assistant" class="tab-panel">
+      <div class="card ai-card">
+        <div class="ai-header">
+          <div>
+            <span class="pill">ميزة الذكاء الاصطناعي (AI Feature)</span>
+            <h2>مساعد BookMed الذكي للاستفسارات واقتراح المواعيد</h2>
+            <p class="muted-note">
+              يجيب فقط من معلومات العيادة التجريبية المسجلة، ويوضح بوضوح عندما لا تتوفر المعلومة لديه.
+            </p>
+          </div>
+        </div>
+
+        <div class="io-spec-grid">
+          <div class="io-box">
+            <strong>المدخلات (Input):</strong>
+            <span>سؤال عن خدمات العيادة، ساعات العمل، رسوم الكشف، أو طلب موعد غير متاح.</span>
+          </div>
+          <div class="io-box">
+            <strong>المخرجات (Output):</strong>
+            <span>إجابة مبنية على بيانات العيادة التجريبية فقط، أو ترشيح أقرب أوقات متاحة، أو إقرار بعدم توفر المعلومة.</span>
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip-btn" data-prompt="ما هي مواعيد عمل العيادة؟" type="button">مواعيد عمل العيادة؟</button>
+          <button class="chip-btn" data-prompt="ما هي التخصصات والأطباء المتاحون؟" type="button">التخصصات والأطباء؟</button>
+          <button class="chip-btn" data-prompt="هل يوجد حجز طوارئ أو تحاليل دم؟" type="button">هل يوجد تحاليل دم؟</button>
+          <button class="chip-btn" data-prompt="أريد موعد قلب يوم الأحد الساعة 10:00 صباحاً" type="button">موعد قلب الأحد 10 ص</button>
+        </div>
+
+        <div id="chat-messages" class="chat-box" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-form">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="اكتب سؤالك هنا أو اطلب وقتاً لموعدك..."
+            required
+          />
+          <button type="submit" class="btn btn-primary">إرسال</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة تعديل الموعد -->
+  <div id="reschedule-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <h3 id="modal-title">تعديل موعد الحجز</h3>
+      <p id="modal-subtitle" class="muted-note"></p>
+      <div class="form-group">
+        <label for="new-slot-select">اختر وقتاً بديلاً متاحاً</label>
+        <select id="new-slot-select"></select>
+      </div>
+      <div class="actions-row">
+        <button id="save-reschedule-btn" class="btn btn-primary" type="button">حفظ الموعد الجديد</button>
+        <button id="close-modal-btn" class="btn btn-outline" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer container">
+    <p>BookMed Prototype — مشروع طلابي (المشروع السابع: Intelligent Hospital Appointment System) • بيانات تجريبية فقط.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
